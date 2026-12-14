@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080808">
+  <meta name="color-scheme" content="dark">
+  <title>MILTON — Núcleo local</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <main id="login" class="access">
+    <div class="access-portrait" data-portrait aria-hidden="true"></div>
+    <div class="access-content">
+      <div class="brand"><img src="./assets/mark.svg" alt="" width="30" height="30"> MILTON</div>
+      <div class="access-form">
+        <h1>Acceso local</h1>
+        <form id="login-form" novalidate>
+          <label for="username">Usuario</label>
+          <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          <label for="password">Contraseña</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button id="password-toggle" type="button" aria-controls="password">Mostrar</button>
+          </div>
+          <p id="login-error" class="form-error" role="alert"></p>
+          <button type="submit" class="enter">Iniciar sesión <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-5-5 5 5-5 5"/></svg></button>
+        </form>
+      </div>
+      <small>Prototipo local · Acceso de demostración</small>
+    </div>
+  </main>
+
+  <div id="boot" class="boot" hidden role="status"><img src="./assets/mark.svg" width="48" height="48" alt=""><strong>MILTON</strong><span>Iniciando interfaz</span></div>
+
+  <main id="interface" class="console" hidden>
+    <header class="topbar">
+      <h1 class="brand" tabindex="-1"><img src="./assets/mark.svg" alt="" width="30" height="30"> MILTON</h1>
+      <span class="connection"><i class="signal"></i><span data-online></span></span>
+      <div class="top-actions">
+        <button class="icon-button" data-fullscreen type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        </button>
+        <button id="settings-open" class="icon-button" type="button" aria-label="Configuración" title="Configuración">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="console-grid">
+      <section class="core" aria-label="Núcleo MILTON">
+        <div class="core-heading"><span class="status-dot"></span><span id="system-state" role="status"></span></div>
+        <div class="core-portrait" data-portrait role="img" aria-label="Rostro robótico de MILTON con ojos luminosos y anillos holográficos"></div>
+        <div class="core-controls">
+          <div class="level-meter" aria-hidden="true"></div>
+          <button id="microphone" class="mic-button" type="button" aria-pressed="false" aria-label="Activar micrófono" title="Activar micrófono">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3m-3 0h6"/></svg>
+          </button>
+          <span id="mic-caption">Activar micrófono</span>
+          <p id="mic-message" role="alert"></p>
+        </div>
+      </section>
+
+      <aside class="diagnostics panel" aria-labelledby="diagnostics-title">
+        <h2 id="diagnostics-title">Diagnósticos</h2>
+        <dl class="readouts" data-diagnostics></dl>
+        <div class="wave">
+          <div class="wave-heading"><span>Entrada de audio</span><output id="input-level">—</output></div>
+          <canvas id="waveform" width="240" height="75" aria-hidden="true"></canvas>
+        </div>
+      </aside>
+
+      <aside class="activity panel" aria-labelledby="activity-title">
+        <h2 id="activity-title">Actividad</h2>
+        <dl class="readouts">
+          <div><dt>Sesión</dt><dd data-session></dd></div>
+          <div><dt>Tiempo activo</dt><dd data-elapsed></dd></div>
+          <div><dt>Interfaz</dt><dd data-mode></dd></div>
+        </dl>
+        <h3>Registro de eventos</h3>
+        <ol class="event-list" data-events></ol>
+      </aside>
+    </div>
+
+    <footer class="footer"><span><i class="signal"></i><span data-online></span></span><span data-mode></span><span>Sesión local <span data-elapsed></span></span></footer>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="settings-inner">
+      <div class="settings-heading">
+        <h2 id="settings-title">Configuración</h2>
+        <form method="dialog"><button type="submit" class="icon-button" aria-label="Cerrar configuración">×</button></form>
+      </div>
+      <label class="range-label" for="effects">Intensidad visual <output id="effects-value" for="effects"></output></label>
+      <input id="effects" type="range" min="0" max="100" step="5">
+      <label class="motion-label"><input id="motion" type="checkbox"> Reducir animaciones</label>
+      <button type="button" class="text-button" data-fullscreen hidden></button>
+      <p id="fullscreen-message" role="status"></p>
+      <details>
+        <summary>Información del sistema</summary>
+        <dl class="readouts" data-diagnostics></dl>
+        <dl class="readouts">
+          <div><dt>Sesión</dt><dd data-session></dd></div>
+          <div><dt>Tiempo activo</dt><dd data-elapsed></dd></div>
+          <div><dt>Interfaz</dt><dd data-mode></dd></div>
+        </dl>
+        <h3>Registro de eventos</h3>
+        <ol class="event-list" data-events></ol>
+      </details>
+      <button id="logout" class="text-button logout" type="button">Cerrar sesión</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,140 @@
+import { bindAccess } from './access.js';
+import { createActivity } from './activity.js';
+import { observeAnimationBudget } from './animation.js';
+import { createAudioDisplay } from './audio-display.js';
+import { createDiagnostics } from './diagnostics.js';
+import { modeLabels, observeLayout } from './layout.js';
+import { createMicrophone } from './microphone.js';
+import { mountPortrait } from './portrait.js';
+import { bindPreferences, motionReduced } from './preferences.js';
+import { endSession, observeLogout, readSession, startSession } from './session.js';
+import { createState } from './state.js';
+
+const login = document.querySelector('#login');
+const boot = document.querySelector('#boot');
+const consoleView = document.querySelector('#interface');
+const systemState = document.querySelector('#system-state');
+const micButton = document.querySelector('#microphone');
+const micCaption = document.querySelector('#mic-caption');
+const micMessage = document.querySelector('#mic-message');
+const settings = document.querySelector('#settings');
+let session = null;
+let mode = '';
+let pending = false;
+let bootTimer = 0;
+
+document.querySelectorAll('[data-portrait]').forEach((target, index) => mountPortrait(target, `portrait-${index}`));
+bindPreferences();
+const measureAnimation = observeAnimationBudget();
+const activity = createActivity(document.querySelectorAll('[data-events]'));
+const diagnostics = createDiagnostics(consoleView);
+const audio = createAudioDisplay(document.querySelector('.core'), () => activity.add('Actividad sonora detectada'));
+
+function updateDiagnostics() {
+  diagnostics.render({ mode, state: state.current, startedAt: session?.startedAt, pending });
+}
+
+const state = createState((next, details, message) => {
+  consoleView.dataset.state = next;
+  systemState.textContent = details.label;
+  micMessage.textContent = message;
+  if (next !== 'LISTENING') audio.clear();
+  updateDiagnostics();
+});
+
+const microphone = createMicrophone({
+  onStatus(next, message) {
+    pending = next === 'REQUESTING';
+    if (pending) {
+      systemState.textContent = 'Solicitando micrófono';
+      micMessage.textContent = '';
+      updateDiagnostics();
+    } else state.set(next, message);
+    const listening = next === 'LISTENING';
+    const label = pending ? 'Cancelar solicitud' : listening ? 'Desactivar micrófono' : 'Activar micrófono';
+    micButton.setAttribute('aria-pressed', String(listening));
+    micButton.setAttribute('aria-label', label);
+    micButton.title = label;
+    micCaption.textContent = label;
+  },
+  onSample: audio.draw,
+  onEvent: activity.add,
+});
+
+function logMode() {
+  activity.add(`Modo ${modeLabels[mode].toLowerCase()} activado`);
+}
+
+observeLayout((next, changed) => {
+  mode = next;
+  consoleView.dataset.mode = mode;
+  document.documentElement.toggleAttribute('data-compact', mode !== 'desktop');
+  if (changed && session) logMode();
+  updateDiagnostics();
+});
+
+function showConsole() {
+  boot.hidden = true;
+  consoleView.hidden = false;
+  measureAnimation();
+  consoleView.querySelector('h1').focus({ preventScroll: true });
+  activity.add('Núcleo MILTON inicializado');
+}
+
+function enter(localSession, animate) {
+  session = localSession;
+  activity.add(animate ? 'Sesión local iniciada' : 'Sesión local restaurada');
+  logMode();
+  state.set('STANDBY');
+  login.hidden = true;
+  consoleView.toggleAttribute('data-entering', animate);
+  if (animate && !motionReduced()) {
+    boot.hidden = false;
+    bootTimer = window.setTimeout(showConsole, 450);
+  } else showConsole();
+}
+
+const focusLogin = bindAccess(() => enter(startSession(), true));
+
+function leave() {
+  if (!session) return;
+  microphone.stop();
+  activity.add('Sesión local cerrada');
+  endSession();
+  session = null;
+  clearTimeout(bootTimer);
+  if (settings.open) settings.close();
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  boot.hidden = true;
+  consoleView.hidden = true;
+  login.hidden = false;
+  focusLogin();
+}
+
+micButton.addEventListener('click', () => {
+  if (!session) return;
+  if (microphone.engaged) microphone.stop();
+  else void microphone.start();
+});
+
+document.querySelector('#settings-open').addEventListener('click', () => settings.showModal());
+document.querySelector('#logout').addEventListener('click', leave);
+observeLogout(leave);
+
+for (const type of ['online', 'offline']) {
+  window.addEventListener(type, () => {
+    if (session) activity.add(navigator.onLine ? 'Navegador en línea' : 'Navegador sin conexión');
+    updateDiagnostics();
+  });
+}
+
+window.addEventListener('pagehide', () => microphone.stop());
+window.addEventListener('pageshow', () => {
+  if (session && !readSession()) leave();
+});
+window.setInterval(() => {
+  if (session && !document.hidden) diagnostics.tick(session.startedAt);
+}, 1000);
+
+const existingSession = readSession();
+if (existingSession) enter(existingSession, false);
