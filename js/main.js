@@ -5,6 +5,7 @@ import { createAudioDisplay } from './audio-display.js';
 import { createDiagnostics } from './diagnostics.js';
 import { modeLabels, observeLayout } from './layout.js';
 import { createMicrophone } from './microphone.js';
+import { bindPointerLight } from './pointer-light.js';
 import { mountPortrait } from './portrait.js';
 import { bindPreferences, motionReduced } from './preferences.js';
 import { endSession, observeLogout, readSession, startSession } from './session.js';
@@ -25,6 +26,7 @@ let bootTimer = 0;
 
 document.querySelectorAll('[data-portrait]').forEach((target, index) => mountPortrait(target, `portrait-${index}`));
 bindPreferences();
+[login, consoleView].forEach(bindPointerLight);
 const measureAnimation = observeAnimationBudget();
 const activity = createActivity(document.querySelectorAll('[data-events]'));
 const diagnostics = createDiagnostics(consoleView);
@@ -87,8 +89,9 @@ function enter(localSession, animate) {
   logMode();
   state.set('STANDBY');
   login.hidden = true;
-  consoleView.toggleAttribute('data-entering', animate);
-  if (animate && !motionReduced()) {
+  const playIntro = animate && !motionReduced();
+  consoleView.toggleAttribute('data-entering', playIntro);
+  if (playIntro) {
     boot.hidden = false;
     bootTimer = window.setTimeout(showConsole, 450);
   } else showConsole();
@@ -107,8 +110,17 @@ function leave() {
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
   boot.hidden = true;
   consoleView.hidden = true;
+  consoleView.removeAttribute('data-entering');
   login.hidden = false;
   focusLogin();
+}
+
+for (const type of ['animationend', 'animationcancel']) {
+  consoleView.addEventListener(type, (event) => {
+    if (event.animationName === 'face-ignite' && event.target.classList.contains('cheeks')) {
+      consoleView.removeAttribute('data-entering');
+    }
+  });
 }
 
 micButton.addEventListener('click', () => {

@@ -23,12 +23,31 @@ svg { display: block; }
 h1, h2, h3, p { margin: 0; }
 .brand { display: inline-flex; gap: 13px; align-items: center; color: #f6e7de; font-size: 1rem; font-weight: 700; letter-spacing: .28em; }
 .access, .console {
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100svh;
   background-color: #090808;
   background-image: radial-gradient(ellipse at 50% 43%, #2c110e 0, transparent 53%),
     linear-gradient(#b2685110 1px, transparent 1px), linear-gradient(90deg, #b2685110 1px, transparent 1px);
   background-size: auto, 42px 42px, 42px 42px;
+}
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.access, .console)::before {
+    content: "";
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    width: clamp(340px, 59vw, 760px);
+    aspect-ratio: 1;
+    pointer-events: none;
+    background: radial-gradient(circle, #e74e29 0%, #a32720 24%, #461119 48%, transparent 69%);
+    transform: translate3d(calc(var(--pointer-x, 0px) - 50%), calc(var(--pointer-y, 0px) - 50%), 0);
+    opacity: 0;
+    transition: opacity 240ms ease-out;
+  }
+  html:not([data-low-motion]) :is(.access, .console)[data-pointer-lit]::before {
+    opacity: calc(.14 + var(--effects) * .23);
+  }
 }
 .access { position: relative; display: grid; grid-template-columns: 1.62fr 1fr; align-items: stretch; }
 .access-portrait { display: grid; place-items: center; overflow: hidden; min-height: 100%; background: radial-gradient(ellipse at center, #31100d60, #08080855 70%); }
@@ -96,12 +115,20 @@ h1, h2, h3, p { margin: 0; }
 .face-light {
   --light-base: .51;
   --light-gain: .38;
+  --breath-duration: 5.5s;
+  --breath-delay: 0s;
   --light-opacity: calc(var(--light-base) + var(--effects) * .13 + var(--level) * var(--light-gain));
   opacity: var(--light-opacity);
-  animation: breathe 5.5s ease-in-out infinite alternate;
+  animation: breathe var(--breath-duration) ease-in-out var(--breath-delay) infinite alternate;
 }
-.cheeks { --light-gain: .52; animation-duration: 6.7s; animation-delay: -.8s; }
-.mouth { --light-gain: .59; animation-duration: 5.9s; animation-delay: -1.5s; }
+.cheeks { --light-gain: .52; --breath-duration: 6.7s; --breath-delay: -.8s; }
+.mouth { --light-gain: .59; --breath-duration: 5.9s; --breath-delay: -1.5s; }
+.console[data-entering] :is(.eyes, .cheeks) {
+  animation:
+    breathe var(--breath-duration) ease-in-out var(--breath-delay) infinite alternate,
+    face-ignite 850ms ease-in-out var(--ignite-delay, 0ms) backwards;
+}
+.cheeks { --ignite-delay: 130ms; }
 .console[data-state="LISTENING"] .face-light { --light-base: .56; }
 .console[data-state="MUTED"] .face-light, .console[data-state="ERROR"] .face-light { --light-base: .35; }
 .console[data-state="ERROR"] .status-dot { background: #ff5144; }
@@ -116,6 +143,15 @@ h1, h2, h3, p { margin: 0; }
 @keyframes orbit { to { transform: rotate(360deg); } }
 @keyframes scan { 0%, 100% { transform: translateY(-130px); } 50% { transform: translateY(130px); } }
 @keyframes breathe { to { opacity: calc(var(--light-opacity) - .10); } }
+@keyframes face-ignite {
+  0% { opacity: calc(var(--light-opacity) * .4); filter: brightness(.85) drop-shadow(0 0 0 transparent); }
+  19%, 56% {
+    opacity: calc(.75 + var(--effects) * .25);
+    filter: brightness(calc(1.18 + var(--effects) * .48)) drop-shadow(0 0 6px #f6452d88);
+  }
+  36% { opacity: calc(var(--light-opacity) * .73); filter: brightness(1) drop-shadow(0 0 0 transparent); }
+  100% { opacity: var(--light-opacity); filter: brightness(1) drop-shadow(0 0 0 transparent); }
+}
 @keyframes particles { to { opacity: .22; } }
 
 .core-controls { display: grid; justify-items: center; gap: 8px; z-index: 1; color: #e8c4b6; font-size: .85rem; }
