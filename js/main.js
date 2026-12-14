@@ -2,6 +2,7 @@ import { bindAccess } from './access.js';
 import { createActivity } from './activity.js';
 import { observeAnimationBudget } from './animation.js';
 import { createAudioDisplay } from './audio-display.js';
+import { createCinematic } from './cinematic.js';
 import { createDiagnostics } from './diagnostics.js';
 import { modeLabels, observeLayout } from './layout.js';
 import { createMicrophone } from './microphone.js';
@@ -22,10 +23,9 @@ const settings = document.querySelector('#settings');
 let session = null;
 let mode = '';
 let pending = false;
-let bootTimer = 0;
 
 document.querySelectorAll('[data-portrait]').forEach((target, index) => mountPortrait(target, `portrait-${index}`));
-bindPreferences();
+const soundEnabled = bindPreferences();
 [login, consoleView].forEach(bindPointerLight);
 const measureAnimation = observeAnimationBudget();
 const activity = createActivity(document.querySelectorAll('[data-events]'));
@@ -76,25 +76,24 @@ observeLayout((next, changed) => {
 });
 
 function showConsole() {
-  boot.hidden = true;
   consoleView.hidden = false;
   measureAnimation();
   consoleView.querySelector('h1').focus({ preventScroll: true });
   activity.add('Núcleo MILTON inicializado');
 }
 
+const cinematic = createCinematic({ login, consoleView, boot, soundEnabled, onFinish: showConsole });
+
 function enter(localSession, animate) {
   session = localSession;
   activity.add(animate ? 'Sesión local iniciada' : 'Sesión local restaurada');
   logMode();
   state.set('STANDBY');
-  login.hidden = true;
-  const playIntro = animate && !motionReduced();
-  consoleView.toggleAttribute('data-entering', playIntro);
-  if (playIntro) {
-    boot.hidden = false;
-    bootTimer = window.setTimeout(showConsole, 450);
-  } else showConsole();
+  if (animate && !motionReduced()) cinematic.start();
+  else {
+    login.hidden = true;
+    showConsole();
+  }
 }
 
 const focusLogin = bindAccess(() => enter(startSession(), true));
@@ -105,22 +104,12 @@ function leave() {
   activity.add('Sesión local cerrada');
   endSession();
   session = null;
-  clearTimeout(bootTimer);
+  cinematic.cancel();
   if (settings.open) settings.close();
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-  boot.hidden = true;
   consoleView.hidden = true;
-  consoleView.removeAttribute('data-entering');
   login.hidden = false;
   focusLogin();
-}
-
-for (const type of ['animationend', 'animationcancel']) {
-  consoleView.addEventListener(type, (event) => {
-    if (event.animationName === 'face-ignite' && event.target.classList.contains('cheeks')) {
-      consoleView.removeAttribute('data-entering');
-    }
-  });
 }
 
 micButton.addEventListener('click', () => {

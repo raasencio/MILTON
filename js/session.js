@@ -47,6 +47,7 @@ export function readPreferences() {
   return {
     effects: Number.isFinite(saved?.effects) ? Math.max(0, Math.min(100, saved.effects)) : 80,
     reducedMotion: saved?.reducedMotion === true,
+    bootSound: saved?.bootSound === true,
   };
 }
 

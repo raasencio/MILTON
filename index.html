@@ -8,6 +8,7 @@
   <title>MILTON — Núcleo local</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/cinematic.css">
   <script type="module" src="./js/main.js"></script>
 </head>
 <body>
@@ -33,7 +34,13 @@
     </div>
   </main>
 
-  <div id="boot" class="boot" hidden role="status"><img src="./assets/mark.svg" width="48" height="48" alt=""><strong>MILTON</strong><span>Iniciando interfaz</span></div>
+  <div id="boot" class="boot" hidden tabindex="-1">
+    <div class="boot-title" role="status">
+      <strong aria-label="MILTON">M I L T O N</strong>
+      <span>CORE INITIALIZED</span>
+    </div>
+    <button id="boot-skip" class="boot-skip" type="button">Omitir secuencia</button>
+  </div>
 
   <main id="interface" class="console" hidden>
     <header class="topbar">
@@ -96,6 +103,7 @@
       <label class="range-label" for="effects">Intensidad visual <output id="effects-value" for="effects"></output></label>
       <input id="effects" type="range" min="0" max="100" step="5">
       <label class="motion-label"><input id="motion" type="checkbox"> Reducir animaciones</label>
+      <label class="motion-label"><input id="boot-sound" type="checkbox"> Sonido de inicialización</label>
       <button type="button" class="text-button" data-fullscreen hidden></button>
       <p id="fullscreen-message" role="status"></p>
       <details>

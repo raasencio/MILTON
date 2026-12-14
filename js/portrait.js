@@ -40,20 +40,22 @@ function renderRings(key) {
       <path d="M70 104V77h27m446 0h27v27m0 432v27h-27m-446 0H70v-27" stroke="#d54b42" opacity=".62"/>
       ${radialMarks}
     </g>
-    <g class="ring ring-outer" fill="none" stroke="url(#${key}-ring)">
+    <g class="ring-reveal-outer"><g class="ring ring-outer" fill="none" stroke="url(#${key}-ring)">
       <path d="${arc(284, 15, 117)} ${arc(284, 145, 183)} ${arc(284, 222, 340)}" stroke-width="1.35"/>
       <path d="${arc(268, 18, 69)} ${arc(268, 182, 302)}" stroke-width="1.8"/>
       <path d="${arc(276, 294, 349)} ${arc(276, 92, 127)}" stroke-width=".9"/>
       <path d="${arc(268, 24, 44)} ${arc(284, 252, 264)}" stroke="#ff5048" stroke-width="2.1"/>
       <path d="${arc(294, 227, 244)} ${arc(294, 34, 49)}" stroke="#ff8d64" stroke-width=".85" opacity=".65"/>
-    </g>
-    <g class="ring ring-inner" fill="none" stroke="#a94445">
+    </g></g>
+    <g class="ring-reveal-inner"><g class="ring ring-inner" fill="none" stroke="#a94445">
       <path d="${arc(231, 192, 346)} ${arc(231, 64, 122)} ${arc(231, 0, 28)}" stroke-width="1.25"/>
       <path d="${arc(202, 41, 83)} ${arc(202, 173, 212)}" stroke-width="1.1"/>
       <path d="${arc(253, 41, 87)} ${arc(253, 157, 201)} ${arc(253, 266, 304)}" stroke-dasharray="1 4" opacity=".75"/>
-    </g>
-    <g class="particles" fill="#e87968" opacity=".56">${particles}</g>
-    <path d="M33 320h100m374 0h100" class="scan" stroke="#fc5146" fill="none" opacity=".24"/>`;
+    </g></g>
+    <g class="ring-detail">
+      <g class="particles" fill="#e87968" opacity=".56">${particles}</g>
+      <path d="M33 320h100m374 0h100" class="scan" stroke="#fc5146" fill="none" opacity=".24"/>
+    </g>`;
 }
 export function mountPortrait(container, key) {
   container.innerHTML = `

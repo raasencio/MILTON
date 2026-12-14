@@ -9,11 +9,13 @@ export function bindPreferences() {
   const effects = document.querySelector('#effects');
   const effectsValue = document.querySelector('#effects-value');
   const motion = document.querySelector('#motion');
+  const bootSound = document.querySelector('#boot-sound');
   const fullscreenButtons = [...document.querySelectorAll('[data-fullscreen]')];
   const fullscreenMessage = document.querySelector('#fullscreen-message');
   const saved = readPreferences();
   effects.value = saved.effects;
   motion.checked = saved.reducedMotion;
+  bootSound.checked = saved.bootSound;
 
   function render() {
     root.style.setProperty('--effects', Number(effects.value) / 100);
@@ -23,7 +25,7 @@ export function bindPreferences() {
 
   function save() {
     render();
-    savePreferences({ effects: Number(effects.value), reducedMotion: motion.checked });
+    savePreferences({ effects: Number(effects.value), reducedMotion: motion.checked, bootSound: bootSound.checked });
   }
 
   function fullscreenLabel() {
@@ -52,6 +54,8 @@ export function bindPreferences() {
   osReducedMotion.addEventListener('change', render);
   effects.addEventListener('input', save);
   motion.addEventListener('change', save);
+  bootSound.addEventListener('change', save);
   fullscreenLabel();
   render();
+  return () => bootSound.checked;
 }
