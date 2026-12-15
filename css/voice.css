@@ -20,8 +20,7 @@
   padding-inline: 11px;
 }
 #command-text::placeholder { color: #bcaaae; }
-.voice-note { color: #c6a9a6; font-size: .725rem; }
-.voice-console p:empty, .voice-settings p:empty { display: none; }
+.voice-settings p:empty { display: none; }
 #voice-action { color: #ffad94; padding: 8px 0; }
 #voice-action:focus-visible, .voice-settings select:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; }
 .voice-settings[open] { display: grid; gap: 8px; }

@@ -4,8 +4,8 @@
 
 1. Desde la raíz, ejecuta `python3 -m http.server 3000` y abre `http://localhost:3000/`. En GitHub Pages, la aplicación usa rutas relativas y HTTPS.
 2. Accede con el usuario `milton` y la contraseña de demostración `MILTON-DEMO`.
-3. Escribe un comando o activa el micrófono. Prueba con «¿Qué hora es?», «Calcula 15 por ciento de 200» o «Busca la canción In the End».
-4. En **Configuración → Voz y reconocimiento**, usa **Descargar MILTON Cinematic · hasta 57,7 MB** para preparar la voz Piper. Esa acción autoriza la descarga desde el mismo sitio. Puedes ajustar volumen, velocidad e intensidad metálica y probar la voz.
+3. Escribe un comando o pulsa el micrófono. Cuando aparezca **Escuchando**, habla y haz las pausas que necesites. Pulsa el botón otra vez para finalizar y escuchar la respuesta. Prueba con «Hola, MILTON», «¿Qué hora es?» o «Busca la canción In the End».
+4. En **Configuración → Voz y reconocimiento**, usa **Descargar MILTON Cinematic · hasta 57,7 MB** para preparar la voz Piper. Esa acción autoriza la descarga desde el mismo sitio. Puedes ajustar volumen, velocidad e intensidad metálica y probar la voz. La velocidad inicial es 1,00×, el punto medio de 0,70× a 1,30×. Si ya guardaste un ajuste, MILTON conserva ese valor.
 5. Para reconocer voz sin conexión, selecciona el idioma e instala su paquete si el navegador lo ofrece. El navegador administra esa descarga y la API no informa su tamaño. El reconocimiento en línea requiere activar explícitamente **Permitir reconocimiento en línea**.
 
 El núcleo resuelve saludos, identidad, estado, capacidades, agradecimientos, despedidas, calendario y cálculo básico. Las búsquedas web, de imágenes y musicales usan destinos HTTPS autorizados. El enlace de resultado queda disponible cuando el navegador impide abrir una pestaña. Una pregunta desconocida solo se convierte en una búsqueda tras una confirmación explícita. MILTON indica que abre la búsqueda, sin presentar resultados como si los hubiera leído.
@@ -13,10 +13,10 @@ El núcleo resuelve saludos, identidad, estado, capacidades, agradecimientos, de
 ## Arquitectura
 
 - `js/intelligence/core.js` organiza intenciones, confirmación de búsquedas y respuestas. `locale.js`, `math.js`, `personality.js` y `actions.js` separan calendario local, aritmética segura, frases y destinos. Los comandos escritos y transcritos comparten ese núcleo.
-- `js/voice/controller.js` coordina el reconocimiento, las acciones, el motor vocal y los estados existentes de la interfaz. Detiene el reconocimiento durante la respuesta y solo reanuda si el micrófono sigue activado. Mantiene el último resultado en la interfaz durante la sesión.
-- `js/voice/recognition.js` integra eventos parciales y finales, detección de silencio, manejo de interrupciones y compatibilidad de idiomas. Prefiere `SpeechRecognition.processLocally` si el paquete está disponible. Si el navegador ofrece solo el servicio en línea, se necesita consentimiento y conexión. La visualización de la entrada y el modo de texto siguen disponibles si el reconocedor no está disponible.
+- `js/voice/controller.js` coordina el reconocimiento, las acciones, el motor vocal y los estados existentes de la interfaz. Consolida la intervención al desactivar el micrófono, libera la entrada y reproduce una sola respuesta. Después queda en espera hasta la siguiente activación manual. Las transcripciones se procesan en memoria y no se muestran ni se guardan.
+- `js/voice/recognition.js` acumula los resultados por posición de cada ciclo. Si el motor cierra durante una pausa, reinicia solo mientras el micrófono sigue activado. Al finalizar solicita el último resultado con `stop()` y espera el cierre del motor. Prefiere `SpeechRecognition.processLocally` si el paquete está disponible. Si el navegador ofrece solo el servicio en línea, se necesita consentimiento y conexión. La entrada de texto sigue disponible si el reconocedor no está disponible.
 - `js/voice/piper-worker.js` fonetiza e infiere en un Worker con Piper y ONNX Runtime Web. `audio-output.js` reproduce el PCM con un descenso de tono de aproximadamente un semitono al ritmo predeterminado, refuerzo de graves, ecualización de presencia y compresión. Una ruta paralela añade armónicos suaves y modulación de 26 Hz, con reverberación corta filtrada. Un analizador de salida mueve las luces del rostro y los anillos sin transformar el retrato.
-- `synthesis.js` usa una voz española local del sistema si Piper no está listo. En ese caso, la sincronización visual usa eventos del sintetizador y el control metálico queda inhabilitado. Las voces remotas de síntesis no se seleccionan. Si no hay voz local, aparece la respuesta escrita.
+- `synthesis.js` usa una voz española local del sistema si Piper no está listo. En ese caso, la sincronización visual usa eventos del sintetizador y el control metálico queda inhabilitado. Las voces remotas de síntesis no se seleccionan. Si no hay voz local, la interfaz indica el fallo discretamente y conserva el enlace de acción, si corresponde.
 - `sw.js` precarga la aplicación con Cache Storage. El paquete vocal se conserva en un caché separado y se obtiene únicamente cuando se pulsa el botón de descarga. Una actualización del caché de la interfaz se activa al cerrar las pestañas que siguen usando el anterior. Al cambiar los archivos de la interfaz, cambia el identificador de `appCache` en `sw.js` para preparar un nuevo conjunto.
 
 ## Selección de motores
@@ -44,22 +44,16 @@ El paquete completo suma aproximadamente 57,7 MB. Al actualizar, MILTON conserva
 
 - **Offline tras la primera carga:** interfaz y cinemática, acceso de demostración, sesión local, texto, núcleo de intenciones, calendario, cálculo y voz Piper una vez preparada. El reconocimiento offline depende de los idiomas instalados por el navegador.
 - **Con conexión:** instalación inicial y descarga de paquetes, búsquedas web y YouTube Music, apertura de plataformas y reconocimiento remoto autorizado.
-- La disponibilidad de reconocimiento depende del navegador, su versión, el idioma, el sistema y sus permisos. En ausencia de esa API, la consola conserva la entrada por texto, la visualización del micrófono y la síntesis si hay un motor local compatible.
+- La disponibilidad de reconocimiento depende del navegador, su versión, el idioma, el sistema y sus permisos. En ausencia de esa API, la consola conserva la entrada por texto y la síntesis si hay un motor local compatible.
 - MILTON no activa el micrófono al ingresar. No guarda grabaciones, transcripciones ni historial de comandos. Las preferencias, la marca de sesión de demostración y los recursos locales son los datos persistentes de esta fase.
 - Las voces del sistema se filtran por español y servicio local. La voz Piper se genera en el dispositivo y no utiliza grabaciones ni identidad vocal del personaje de referencia.
 
 ## Pruebas
 
-Ejecuta `node --test tests/intelligence.test.mjs` para comprobar intenciones, variantes, calendario, aritmética, destinos permitidos y confirmaciones. En navegador, las pruebas automatizadas distinguen la captura con audio simulado, el reconocimiento simulado mediante eventos y la generación y reproducción reales de audio por Piper. Verifica permisos, voces, reproducción y reconocimiento con el equipo físico de destino antes de aprobar un despliegue.
-
-### Resultado en el entorno de desarrollo
+Ejecuta `node --test tests/*.test.mjs` para comprobar las intenciones y el ciclo manual del reconocimiento. Las pruebas inyectan eventos para verificar el orden y la conservación de los resultados. Por separado, la prueba de navegador valida la captura con audio virtual y la reproducción real de Piper.
 
 | Plataforma | Alcance verificado |
 |---|---|
-| Chromium 156 en Linux | Flujo completo de escritorio, Fase 1, almacenamiento offline, Piper con audio real y análisis de salida. Reconocimiento local y remoto con eventos simulados. |
-| Microsoft Edge 142 en Linux | Acceso, cálculo, Service Worker y reproducción real de Piper. La API de reconocimiento estaba expuesta, sin validar una transcripción del proveedor. |
-| Android emulado en Chromium | Interfaz táctil, entrada de texto y consentimiento del reconocedor simulado. |
-| Firefox ESR 153 en Linux | El entorno impidió iniciar la sesión de automatización del navegador. Queda pendiente la prueba funcional. |
-| Safari, iOS y Windows | Sin navegador o dispositivo de destino disponible para una prueba real. Queda pendiente. |
-
-La demostración usa audio generado por Piper. Los eventos del reconocimiento se simulan y la captura de entrada usa un dispositivo virtual. La calidad perceptiva, los micrófonos físicos, los paquetes de idioma y las voces nativas del sistema deben revisarse con los equipos de destino. Las pruebas de búsquedas verifican las direcciones y la confirmación del usuario.
+| Chromium 156 en Linux | Captura desde un dispositivo virtual, procesamiento al pulsar por segunda vez, reinicio tras silencio, liberación de pistas, voz Cinematic real sin red y animación reactiva a la salida. Los eventos de reconocimiento de palabras se simularon. |
+| Android emulado en Chromium | Acceso, interfaz adaptable, control manual, conservación de palabras tardías, ejecución de una sola acción y reproducción real de Cinematic sin red con reacción visual. Los eventos de reconocimiento se simularon. |
+| Paquetes locales en Chromium 156 | El navegador ofreció descargar `es-MX`, `es-CO`, `es-US` y `es-ES`. Las instalaciones de los cuatro paquetes no se completaron en Cloud. Queda pendiente verificar la transcripción real de «Hola» y «Hola, MILTON» con un paquete instalado y micrófonos físicos en computadora y teléfono. |

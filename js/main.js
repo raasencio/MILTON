@@ -37,29 +37,40 @@ function updateDiagnostics() {
   diagnostics.render({ mode, state: state.current, startedAt: session?.startedAt, pending });
 }
 
+function renderMicrophone(next) {
+  const listening = next === 'LISTENING';
+  const label = pending ? 'Cancelar solicitud' : listening ? 'Desactivar micrófono' : 'Activar micrófono';
+  micButton.setAttribute('aria-pressed', String(listening));
+  micButton.setAttribute('aria-label', label);
+  micButton.title = label;
+  micCaption.textContent = label;
+  micButton.disabled = next === 'PROCESSING' || next === 'SPEAKING';
+}
+
 const state = createState((next, details, message) => {
   consoleView.dataset.state = next;
   systemState.textContent = details.label;
   micMessage.textContent = message;
   if (next !== 'LISTENING') audio.clear();
+  renderMicrophone(next);
   updateDiagnostics();
 });
 
 const microphone = createMicrophone({
   onStatus(next, message) {
-    pending = next === 'REQUESTING';
-    if (pending) {
+    if (next === 'REQUESTING') {
+      pending = true;
       systemState.textContent = 'Solicitando micrófono';
       micMessage.textContent = '';
+      renderMicrophone(state.current);
       updateDiagnostics();
-    } else state.set(next, message);
-    const listening = next === 'LISTENING';
-    const label = pending ? 'Cancelar solicitud' : listening ? 'Desactivar micrófono' : 'Activar micrófono';
-    micButton.setAttribute('aria-pressed', String(listening));
-    micButton.setAttribute('aria-label', label);
-    micButton.title = label;
-    micCaption.textContent = label;
-    if (!pending) voice.inputState(next);
+    } else if (next === 'LISTENING') {
+      voice.begin(microphone.track);
+    } else if (state.current !== 'PROCESSING') {
+      pending = false;
+      voice.interrupt();
+      state.set(next, message);
+    }
   },
   onSample(samples, intensity) {
     if (state.current === 'LISTENING') audio.draw(samples, intensity);
@@ -70,7 +81,15 @@ const microphone = createMicrophone({
 const voice = bindVoiceController({
   surface: consoleView,
   state,
-  canInteract: () => Boolean(session && !consoleView.hidden && !consoleView.inert),
+  canInteract: () => Boolean(session && !pending && !consoleView.hidden && !consoleView.inert),
+  releaseMicrophone() {
+    microphone.stop();
+    pending = false;
+  },
+  onListening() {
+    pending = false;
+    state.set('LISTENING');
+  },
 });
 
 function logMode() {
@@ -111,7 +130,9 @@ const focusLogin = bindAccess(() => enter(startSession(), true));
 function leave() {
   if (!session) return;
   microphone.stop();
+  pending = false;
   voice.reset();
+  state.set('STANDBY');
   activity.add('Sesión local cerrada');
   endSession();
   session = null;
@@ -124,9 +145,15 @@ function leave() {
 }
 
 micButton.addEventListener('click', () => {
-  if (!session) return;
-  if (microphone.engaged) microphone.stop();
-  else {
+  if (!session || micButton.disabled) return;
+  if (pending) {
+    voice.interrupt();
+    microphone.stop();
+    pending = false;
+    state.set('STANDBY');
+  } else if (state.current === 'LISTENING') {
+    void voice.finish();
+  } else {
     voice.wake();
     void microphone.start();
   }
@@ -145,7 +172,9 @@ for (const type of ['online', 'offline']) {
 
 window.addEventListener('pagehide', () => {
   microphone.stop();
+  pending = false;
   voice.reset();
+  state.set('STANDBY');
 });
 window.addEventListener('pageshow', () => {
   if (session && !readSession()) leave();

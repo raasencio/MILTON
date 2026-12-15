@@ -16,8 +16,9 @@ export function createIntelligenceCore() {
   return {
     reset() { pendingSearch = null; },
     interpret(input, { online, listening }) {
-      const original = input.trim().replace(/^[¿¡]+|[?!.]+$/g, '')
-        .replace(/^(?:(?:hola|oye)\s*[, ]\s*)?milton\b[,: ]*/i, '').replace(/^[¿¡]+/, '').trim();
+      const phrase = input.trim().replace(/^[¿¡]+|[?!.]+$/g, '');
+      const original = /^hola[\s,.]+milton$/i.test(phrase) ? 'Hola'
+        : phrase.replace(/^(?:(?:hola|oye)\s*[, ]\s*)?milton\b[,: ]*/i, '').replace(/^[¿¡]+/, '').trim();
       const text = normalize(original);
       if (!text) return { text: 'Dime cómo puedo asistirte.' };
 

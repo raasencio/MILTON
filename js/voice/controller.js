@@ -3,30 +3,24 @@ import { createRecognition } from './recognition.js';
 import { bindVoiceSettings } from './settings.js';
 import { createSynthesis } from './synthesis.js';
 
-export function bindVoiceController({ surface, state, canInteract }) {
+const emptySpeech = 'No pude reconocer palabras. Pulsa el micrófono para intentarlo de nuevo.';
+
+export function bindVoiceController({ surface, state, canInteract, releaseMicrophone, onListening }) {
   const form = document.querySelector('#command-form');
   const field = document.querySelector('#command-text');
-  const recStatus = document.querySelector('#voice-recognition');
-  const transcript = document.querySelector('#voice-heard');
-  const response = document.querySelector('#voice-reply');
-  const note = document.querySelector('#voice-note');
   const testStatus = document.querySelector('#voice-test-status');
   const actionLink = document.querySelector('#voice-action');
   const intelligence = createIntelligenceCore();
   const synthesis = createSynthesis();
   let turn = 0;
   let busy = false;
-  let idle = 'STANDBY';
   let boundaryTimer = 0;
 
   const recognition = createRecognition({
     preferences: () => settings.read(),
-    onStatus: (message) => { recStatus.textContent = message; },
-    onPartial: (text) => { transcript.textContent = text; },
-    onFinal: (text) => { if (canInteract()) void handle(text, false, true); },
-    onError: (message) => {
-      recStatus.textContent = message;
-      idle = 'ERROR';
+    onListening,
+    onError(message) {
+      releaseMicrophone();
       state.set('ERROR', message);
     },
   });
@@ -37,12 +31,16 @@ export function bindVoiceController({ surface, state, canInteract }) {
     onChange: () => {
       if (!settings.read().enabled && busy) synthesis.release();
       if (settings.read().enabled) void synthesis.wake();
-      recognition.refresh();
+      recognition.revokeRemote();
     },
     onTest: () => {
-      if (canInteract()) void handle('Soy MILTON. Sistemas activos. Adelante.', true);
+      if (canStartTurn()) void handle('Soy MILTON. Sistemas activos. Adelante.', true);
     },
   });
+
+  function canStartTurn() {
+    return !busy && state.current !== 'LISTENING' && canInteract();
+  }
 
   function showAction(action) {
     actionLink.hidden = !action;
@@ -60,8 +58,53 @@ export function bindVoiceController({ surface, state, canInteract }) {
     surface.style.removeProperty('--voice-level');
   }
 
-  async function handle(text, test = false, spoken = false) {
-    if (busy || !canInteract()) return;
+  async function answer(current, result, options, test, error = '') {
+    let opened = false;
+    function openAction() {
+      if (opened || !result.action || !navigator.onLine) return;
+      opened = true;
+      try { window.open(result.action.url, '_blank', 'noopener,noreferrer'); } catch { /* El enlace sigue disponible. */ }
+    }
+
+    if (!test) showAction(result.action);
+    let outcome;
+    try {
+      if (options.enabled && settings.read().enabled) {
+        let engine;
+        outcome = await synthesis.speak(result.text, options, {
+          onStart(kind) {
+            engine = kind;
+            state.set('SPEAKING');
+            if (test) testStatus.textContent = kind === 'piper' ? 'Reproduciendo MILTON Cinematic.' : 'Reproduciendo la voz local de respaldo.';
+            if (kind === 'system') surface.style.setProperty('--voice-level', '.22');
+            openAction();
+          },
+          onLevel(level) {
+            surface.style.setProperty('--voice-level', level.toFixed(3));
+            if (engine === 'system') {
+              clearTimeout(boundaryTimer);
+              boundaryTimer = setTimeout(() => surface.style.setProperty('--voice-level', '.16'), 150);
+            }
+          },
+        });
+      }
+    } catch {
+      outcome = 'error';
+    }
+    if (current !== turn) return;
+    openAction();
+    clearVoiceLevel();
+    busy = false;
+    const issue = error || (outcome === 'no-voice' ? 'La voz local no está disponible.'
+      : outcome === 'error' ? 'La respuesta vocal no pudo reproducirse.' : '');
+    if (test) {
+      testStatus.textContent = outcome === 'played' ? 'Prueba de voz finalizada.' : issue;
+      void settings.refresh();
+    }
+    state.set(issue ? 'ERROR' : 'STANDBY', issue);
+  }
+
+  async function handle(text, test = false) {
     const options = settings.read();
     if (test && !options.enabled) {
       testStatus.textContent = 'Activa las respuestas vocales para probar la voz.';
@@ -71,98 +114,56 @@ export function bindVoiceController({ surface, state, canInteract }) {
     busy = true;
     const current = ++turn;
     if (test) testStatus.textContent = 'Preparando la prueba…';
-    const listening = spoken || recognition.active;
-    recognition.pause();
-    if (spoken) transcript.textContent = `Oí: «${text}»`;
-    const wake = options.enabled ? synthesis.wake() : null;
-    note.textContent = '';
     state.set('PROCESSING');
-
-    const result = test ? { text } : intelligence.interpret(text, { online: navigator.onLine, listening });
-    if (!test) {
-      response.textContent = result.text;
-      showAction(result.action);
-    }
-    let opened = false;
-    function openAction() {
-      if (opened || !result.action || !navigator.onLine) return;
-      opened = true;
-      try { window.open(result.action.url, '_blank', 'noopener,noreferrer'); } catch { /* El enlace sigue disponible. */ }
-    }
-    if (wake) await wake;
-    if (current !== turn) return;
-    if (options.enabled && settings.read().enabled) {
-      let engine;
-      const outcome = await synthesis.speak(result.text, options, {
-        onStart(kind) {
-          engine = kind;
-          state.set('SPEAKING');
-          if (test) testStatus.textContent = kind === 'piper' ? 'Reproduciendo MILTON Cinematic.' : 'Reproduciendo la voz local de respaldo.';
-          if (kind === 'system') surface.style.setProperty('--voice-level', '.22');
-          openAction();
-        },
-        onLevel(level) {
-          surface.style.setProperty('--voice-level', level.toFixed(3));
-          if (engine === 'system') {
-            clearTimeout(boundaryTimer);
-            boundaryTimer = setTimeout(() => surface.style.setProperty('--voice-level', '.16'), 150);
-          }
-        },
-      });
-      if (current !== turn) return;
-      if (outcome === 'no-voice') note.textContent = 'Voz local no disponible. La respuesta aparece por escrito.';
-      if (outcome === 'error') note.textContent = 'La respuesta vocal no pudo reproducirse.';
-      if (test) {
-        testStatus.textContent = outcome === 'played' ? 'Prueba de voz finalizada.' : note.textContent;
-        void settings.refresh();
-      }
-    }
-    openAction();
-    clearVoiceLevel();
-    busy = false;
-    state.set(idle);
-    recognition.resume();
+    const result = test ? { text } : intelligence.interpret(text, { online: navigator.onLine, listening: false });
+    if (options.enabled) await synthesis.wake();
+    if (current === turn) await answer(current, result, options, test);
   }
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const text = field.value.trim();
-    if (!text || busy || !canInteract()) return;
+    if (!text || !canStartTurn()) return;
     field.value = '';
     void handle(text);
   });
 
-  window.addEventListener('offline', () => recognition.refresh());
-  window.addEventListener('online', () => recognition.refresh());
+  window.addEventListener('offline', () => recognition.revokeRemote());
 
   return {
     wake() {
       if (settings.read().enabled) void synthesis.wake();
     },
-    inputState(next) {
-      idle = next;
-      if (next === 'LISTENING') recognition.start();
-      else {
-        turn++;
-        busy = false;
-        recognition.stop();
-        recognition.resume();
-        synthesis.release({ close: true });
-        clearVoiceLevel();
-      }
+    begin(track) {
+      showAction();
+      void recognition.start(track);
+    },
+    async finish() {
+      if (busy || state.current !== 'LISTENING' || !canInteract()) return;
+      busy = true;
+      const current = ++turn;
+      const options = settings.read();
+      const wake = options.enabled ? synthesis.wake() : null;
+      state.set('PROCESSING');
+      const { text, error } = await recognition.finish();
+      if (current !== turn) return;
+      releaseMicrophone();
+      const result = text ? intelligence.interpret(text, { online: navigator.onLine, listening: false })
+        : { text: error || emptySpeech };
+      if (wake) await wake;
+      if (current === turn) await answer(current, result, options, false, text ? '' : result.text);
+    },
+    interrupt() {
+      recognition.cancel();
     },
     reset() {
       turn++;
       busy = false;
-      idle = 'STANDBY';
-      recognition.stop();
-      recognition.resume();
+      recognition.cancel();
       synthesis.release({ close: true });
       clearVoiceLevel();
       intelligence.reset();
       field.value = '';
-      response.textContent = '';
-      note.textContent = '';
       testStatus.textContent = '';
       showAction();
     },

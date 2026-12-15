@@ -21,7 +21,9 @@ export function bindVoiceSettings({ synthesis, isActive, onChange, onTest }) {
   controls.enabled.checked = saved.enabled !== false;
   controls.volume.value = clamp(saved.volume, 0, 1, .85);
   controls.metal.value = clamp(saved.metal, 0, 1, .55);
-  controls.rate.value = clamp(saved.rate, .7, 1.3, 1);
+  const minRate = Number(controls.rate.min);
+  const maxRate = Number(controls.rate.max);
+  controls.rate.value = clamp(saved.rate, minRate, maxRate, (minRate + maxRate) / 2);
   controls.language.value = languages.includes(saved.language) ? saved.language : 'es-MX';
   controls.remote.checked = saved.remote === true;
 

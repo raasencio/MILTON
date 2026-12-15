@@ -71,3 +71,22 @@ test('requiere confirmación de consultas desconocidas y descarta sugerencias ca
   core.reset();
   assert.equal(ask('Sí').action, undefined);
 });
+
+test('interpreta las frases de voz habituales con o sin el nombre MILTON', () => {
+  for (const greeting of ['Hola', 'Hola, MILTON', 'hola milton', '¡Hola, MILTON!', 'Hola. MILTON.']) {
+    assert.equal(createIntelligenceCore().interpret(greeting, offline).text,
+      createIntelligenceCore().interpret('Hola', offline).text);
+  }
+  const core = createIntelligenceCore();
+  const ask = text => core.interpret(text, offline).text;
+  assert.match(ask('¿Cómo estás?'), /Estoy operativo/);
+  assert.match(ask('¿Quién eres?'), /Soy MILTON/);
+  assert.match(ask('¿Qué eres?'), /MILTON|sistema|asistente/i);
+  assert.match(ask('¿Qué hora es?'), /Son las/);
+  assert.match(ask('¿Qué día es hoy?'), /Hoy es/);
+  assert.match(ask('¿Cuánto es cinco más cinco?'), /10/);
+  assert.equal(new URL(core.interpret('Busca música en YouTube Music', connected).action.url).hostname, 'music.youtube.com');
+  const research = new URL(core.interpret('Busca información sobre robótica', connected).action.url);
+  assert.equal(research.hostname, 'www.google.com');
+  assert.equal(research.searchParams.get('q'), 'robótica');
+});

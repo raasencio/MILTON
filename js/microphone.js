@@ -122,18 +122,15 @@ export function createMicrophone({ onStatus, onSample, onEvent }) {
   });
 
   return {
-    get engaged() {
-      return Boolean(capture);
+    get track() {
+      return capture?.stream?.getAudioTracks()[0];
     },
     start,
-    stop({ report = true } = {}) {
+    stop() {
       if (!capture) return;
       const event = capture.starting ? 'Solicitud de micrófono cancelada' : 'Micrófono desactivado';
       release();
-      if (report) {
-        onEvent(event);
-        onStatus('MUTED');
-      }
+      onEvent(event);
     },
   };
 }
