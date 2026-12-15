@@ -1,6 +1,7 @@
 import { motionReduced } from './preferences.js';
 
 const duration = 7000;
+const reducedDuration = 500;
 const root = document.documentElement;
 
 function playSound() {
@@ -46,7 +47,8 @@ function playSound() {
 
 export function createCinematic({ login, consoleView, boot, soundEnabled, onFinish }) {
   const portrait = consoleView.querySelector('.core-portrait');
-  const skip = boot.querySelector('#boot-skip');
+  const stage = portrait.querySelector('.portrait');
+  const eyes = stage.querySelector('.eyes');
   let timer = 0;
   let audio = null;
 
@@ -56,13 +58,13 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
     consoleView.style.setProperty('--boot-y', `${(window.innerHeight - height) / 2 - y}px`);
   }
 
-  const observer = new ResizeObserver(alignPortrait);
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(alignPortrait) : null;
 
   function cancel() {
     if (!timer) return;
     window.clearTimeout(timer);
     timer = 0;
-    observer.disconnect();
+    observer?.disconnect();
     window.removeEventListener('resize', alignPortrait);
     if (audio && audio.state !== 'closed') void audio.close().catch(() => {});
     audio = null;
@@ -72,6 +74,7 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
     consoleView.inert = false;
     consoleView.removeAttribute('data-booting');
     boot.hidden = true;
+    boot.removeAttribute('data-reduced');
     root.removeAttribute('data-cinematic');
   }
 
@@ -81,9 +84,8 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
     onFinish();
   }
 
-  skip.addEventListener('click', finish);
-  boot.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') finish();
+  stage.addEventListener('animationend', (event) => {
+    if (event.target === stage && event.animationName === 'boot-settle') finish();
   });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
     if (motionReduced()) finish();
@@ -92,18 +94,30 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
 
   return {
     start() {
-      if (soundEnabled()) audio = playSound();
+      const reduced = motionReduced();
+      if (!reduced && soundEnabled()) audio = playSound();
       root.setAttribute('data-cinematic', '');
-      timer = window.setTimeout(finish, duration);
+      // CSS signals completion when available; the timer also covers interrupted rendering.
+      timer = window.setTimeout(finish, reduced ? reducedDuration : duration + 250);
       login.inert = true;
-      login.setAttribute('data-departing', '');
       consoleView.inert = true;
-      consoleView.setAttribute('data-booting', '');
       consoleView.hidden = false;
+      boot.toggleAttribute('data-reduced', reduced);
       boot.hidden = false;
       boot.focus({ preventScroll: true });
+      if (reduced) {
+        login.hidden = true;
+        return;
+      }
+
+      login.setAttribute('data-departing', '');
+      consoleView.setAttribute('data-booting', '');
       alignPortrait();
-      observer.observe(portrait);
+      if (!getComputedStyle(eyes).animationName.includes('boot-eyes')) {
+        finish();
+        return;
+      }
+      observer?.observe(portrait);
       window.addEventListener('resize', alignPortrait);
     },
     cancel,

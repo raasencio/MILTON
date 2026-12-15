@@ -1,10 +1,10 @@
 import { limits } from './config.js';
 
-export function createAudioDisplay(core, onSound) {
+export function createAudioDisplay(surface, onSound) {
   const canvas = document.querySelector('#waveform');
   const context = canvas.getContext('2d');
   const level = document.querySelector('#input-level');
-  const bars = [...core.querySelectorAll('.level-meter i')];
+  const bars = [...surface.querySelectorAll('.level-meter i')];
   let lastFrame = 0;
   let lastSound = -Infinity;
   let soundSince = 0;
@@ -15,7 +15,7 @@ export function createAudioDisplay(core, onSound) {
     if (now - lastFrame < 38 || document.hidden) return;
     lastFrame = now;
     smooth += (Math.min(1, intensity * 5) - smooth) * .29;
-    core.style.setProperty('--level', smooth.toFixed(3));
+    surface.style.setProperty('--level', smooth.toFixed(3));
     const illuminated = Math.round(smooth * bars.length);
     for (const [index, bar] of bars.entries()) bar.classList.toggle('active', index < illuminated);
 
@@ -52,7 +52,7 @@ export function createAudioDisplay(core, onSound) {
   }
 
   function clear() {
-    core.style.removeProperty('--level');
+    surface.style.removeProperty('--level');
     bars.forEach((bar) => bar.classList.remove('active'));
     context?.clearRect(0, 0, canvas.width, canvas.height);
     level.value = '—';

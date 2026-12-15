@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="frame">
+      <stop stop-color="#7e323f"/>
+      <stop offset=".19" stop-color="#b1b8bf"/>
+      <stop offset=".36" stop-color="#52545c"/>
+      <stop offset=".58" stop-color="#51434e"/>
+      <stop offset=".84" stop-color="#9ca3a2"/>
+      <stop offset="1" stop-color="#722d3c"/>
+    </linearGradient>
+    <linearGradient id="circuit" x2="1" y2="1">
+      <stop stop-color="#71303d"/>
+      <stop offset=".42" stop-color="#443739"/>
+      <stop offset=".68" stop-color="#592833"/>
+      <stop offset="1" stop-color="#848a88"/>
+    </linearGradient>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M0 10V0h10M29 17h5m-17 12v5" stroke="#72706b" stroke-opacity=".16"/>
+    </pattern>
+    <pattern id="ticks" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 5v3" stroke="#b58c7d" stroke-opacity=".55"/>
+    </pattern>
+    <g id="port">
+      <path d="M-5 0h-9m19 0h9M0-5v-9m0 19v9" stroke="#704841"/>
+      <circle r="5" stroke="#653632"/>
+      <circle r="1.6" fill="#f65565"/>
+    </g>
+  </defs>
+
+  <path d="M33 24H452l14 13h507l14-13h420l18 18v816l-18 18H987l-18-17H465l-18 17H33l-18-18V42Z" fill="url(#grid)" opacity=".62"/>
+  <path d="M38 15H443l15 12h524l15-12h404l25 25v820l-25 25H993l-24-16H471l-24 16H38l-24-25V40Z" stroke="#050405" stroke-width="12"/>
+  <path d="M38 15H443l15 12h524l15-12h404l25 25v820l-25 25H993l-24-16H471l-24 16H38l-24-25V40Z" stroke="url(#frame)" stroke-width="1.5" opacity=".84"/>
+  <path d="M44 22H350m746 0h300l23 23v144m0 500v166l-23 23h-195m-962 0H44l-23-23V705m0-516V45l23-23M502 868h436" stroke="#6e707a" opacity=".48"/>
+  <path d="M24 162V49l25-25h142m1056 854h143l25-25V739M61 878h141m1061-854h125" stroke="#fa384d" stroke-width="2" opacity=".72"/>
+  <path d="M24 85V50l26-26h43m1240 854h55l27-27v-29" stroke="#ff8590" stroke-width="3" opacity=".86"/>
+  <path d="M50 31h122m1097 838h111M14 306v95m1412 88v95" stroke="#c92c44" stroke-width="5" opacity=".18"/>
+  <path d="M548 30h344v10H548zM571 862h298v-11H571z" fill="url(#ticks)" opacity=".73"/>
+  <path d="M590 42h260M612 853h216" stroke="#6e504b" opacity=".52"/>
+
+  <g stroke="url(#circuit)" opacity=".66">
+    <path d="M42 148h185l32 32h125l36 36h81l45-45h348l45 45h80l36-36h126l32-32h185"/>
+    <path d="M42 158h177l33 33h127l49 49h58m468 0h59l49-49h126l33-33h177" opacity=".61"/>
+    <path d="M38 450h262l64-64h91m530 0h91l64 64h262M38 461h242l87-87h56m594 0h56l87 87h242" />
+    <path d="M54 747h199l43-43h86l61-61h43m468 0h43l61 61h86l43 43h199M51 758h203l43-43h90l60-60m546 0 60 60h91l43 43h204"/>
+    <path d="M41 777h175l17 17h140l46-46h119l39 39h285l39-39h119l46 46h142l16-17h173"/>
+    <path d="M58 790h151l18 18h149l46-46h74m448 0h74l46 46h150l18-18h151" opacity=".51"/>
+    <path d="M100 179v34l24 24v108l-19 19v39m1230-224v34l-23 24v108l19 19v39M77 494v126l20 20v58m1266-204v126l-20 20v58" opacity=".47"/>
+    <path d="M306 204v76l24 24v54m804-154v76l-24 24v54M322 520v48l-23 24v79m819-151v48l23 24v79" opacity=".6"/>
+  </g>
+  <g stroke="#b33948" opacity=".66">
+    <path d="M151 148h76l19 19m1048-19h-81l-17 17M273 450h27l24-24m792 0 24 24h27M162 747h80m961 0h75M421 748h72m442 0h80"/>
+    <path d="M52 111h42m37 0h86m1004 0h84m42 0h41M58 810h71m34 0h92m929 0h93m42 0h71" opacity=".55"/>
+    <path d="M90 175h12m9 0h12m1194 0h12m9 0h12M54 480h12m8 0h12m1268 0h12m8 0h12" stroke-dasharray="2 3"/>
+  </g>
+  <g opacity=".74">
+    <use href="#port" x="259" y="180"/><use href="#port" x="1181" y="180"/>
+    <use href="#port" x="363" y="386"/><use href="#port" x="1077" y="386"/>
+    <use href="#port" x="296" y="704"/><use href="#port" x="1144" y="704"/>
+    <use href="#port" x="537" y="748"/><use href="#port" x="903" y="748"/>
+  </g>
+  <g stroke="#92838b" opacity=".38">
+    <path d="M39 552h44l10 10h76m1102 0h76l10-10h44M81 671h83m1112 0h83M61 697h129m1060 0h129" stroke-dasharray="2 5"/>
+    <path d="M345 134h7m-3-4v8m746-4h7m-3-4v8M457 700h7m-3-4v8m517-4h7m-3-4v8M720 119v19m-21-9h42M720 777v26m-22-13h44"/>
+  </g>
+</svg>

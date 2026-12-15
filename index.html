@@ -8,6 +8,7 @@
   <title>MILTON — Núcleo local</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/console.css">
   <link rel="stylesheet" href="./css/cinematic.css">
   <script type="module" src="./js/main.js"></script>
 </head>
@@ -39,10 +40,14 @@
       <strong aria-label="MILTON">M I L T O N</strong>
       <span>CORE INITIALIZED</span>
     </div>
-    <button id="boot-skip" class="boot-skip" type="button">Omitir secuencia</button>
   </div>
 
   <main id="interface" class="console" hidden>
+    <div class="console-backdrop" aria-hidden="true">
+      <div class="circuit-board"></div>
+      <div class="circuit-energy"></div>
+      <div class="chassis"></div>
+    </div>
     <header class="topbar">
       <h1 class="brand" tabindex="-1"><img src="./assets/mark.svg" alt="" width="30" height="30"> MILTON</h1>
       <span class="connection"><i class="signal"></i><span data-online></span></span>

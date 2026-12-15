@@ -8,7 +8,7 @@ import { modeLabels, observeLayout } from './layout.js';
 import { createMicrophone } from './microphone.js';
 import { bindPointerLight } from './pointer-light.js';
 import { mountPortrait } from './portrait.js';
-import { bindPreferences, motionReduced } from './preferences.js';
+import { bindPreferences } from './preferences.js';
 import { endSession, observeLogout, readSession, startSession } from './session.js';
 import { createState } from './state.js';
 
@@ -30,7 +30,7 @@ const soundEnabled = bindPreferences();
 const measureAnimation = observeAnimationBudget();
 const activity = createActivity(document.querySelectorAll('[data-events]'));
 const diagnostics = createDiagnostics(consoleView);
-const audio = createAudioDisplay(document.querySelector('.core'), () => activity.add('Actividad sonora detectada'));
+const audio = createAudioDisplay(consoleView, () => activity.add('Actividad sonora detectada'));
 
 function updateDiagnostics() {
   diagnostics.render({ mode, state: state.current, startedAt: session?.startedAt, pending });
@@ -89,7 +89,7 @@ function enter(localSession, animate) {
   activity.add(animate ? 'Sesión local iniciada' : 'Sesión local restaurada');
   logMode();
   state.set('STANDBY');
-  if (animate && !motionReduced()) cinematic.start();
+  if (animate) cinematic.start();
   else {
     login.hidden = true;
     showConsole();

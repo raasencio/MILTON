@@ -20,7 +20,7 @@ html[data-cinematic] { overflow: hidden; }
   color: #ffe4d9;
   text-shadow: 0 0 10px #ff523e77, 0 1px 5px #000;
   pointer-events: none;
-  animation: boot-title 2.1s 4.28s ease both;
+  animation: boot-title 1.77s 4.28s ease both;
 }
 .boot-title strong {
   font: 700 clamp(1.3rem, 3.5vw, 2rem) var(--mono);
@@ -32,20 +32,15 @@ html[data-cinematic] { overflow: hidden; }
   letter-spacing: .26em;
   animation: boot-readout .56s 4.65s ease-out both;
 }
-.boot-skip {
-  position: absolute;
-  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto;
-  min-height: 44px;
-  padding: 0 .75rem;
-  border: 1px solid #885046;
-  border-radius: 3px;
-  background: #100909e8;
-  color: #e6b5a5;
-  font: .72rem var(--mono);
-  animation: boot-skip .3s .8s ease-out both;
+.boot[data-reduced] {
+  display: grid;
+  place-items: center;
+  background: #090808;
 }
-.boot-skip:hover { background: #3c1916; color: #fff2ed; }
+.boot[data-reduced] .boot-title { position: static; }
 
+.console[data-booting] .console-backdrop { animation: boot-reveal 1.5s 5.5s ease-out both; }
+.console[data-booting] .core-portrait::before { animation: boot-reveal .7s 6.3s ease-out both; }
 .console[data-booting]::after {
   content: "";
   position: fixed;
@@ -117,8 +112,4 @@ html[data-cinematic] { overflow: hidden; }
 @keyframes boot-readout {
   from { opacity: 0; clip-path: inset(0 100% 0 0); }
   to { opacity: 1; clip-path: inset(0); }
-}
-@keyframes boot-skip {
-  from { opacity: 0; visibility: hidden; }
-  to { opacity: 1; visibility: visible; }
 }

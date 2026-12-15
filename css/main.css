@@ -221,7 +221,8 @@ dialog::backdrop { background: #080605ba; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-html[data-low-motion] *, html[data-paused] .portrait * { animation: none !important; transition: none !important; }
+html[data-low-motion] *, html[data-low-motion] *::before, html[data-low-motion] *::after { animation: none !important; transition: none !important; }
+html[data-paused] .portrait * { animation-play-state: paused !important; }
 html[data-compact] .particles, html[data-compact] .scan { display: none; }
 
 .enter svg { width: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
