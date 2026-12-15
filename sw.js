@@ -1,4 +1,4 @@
-const appCache = 'milton-shell-1d714f07';
+const appCache = 'milton-shell-2b2c1b54';
 const packCache = 'milton-cinematic-carlfm-v1';
 const previousPack = 'milton-piper-mls-10246-v1';
 const sharedRuntime = [
@@ -21,7 +21,8 @@ const shell = [
 ].map((file) => new URL(file, scope).href);
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(appCache).then((cache) => cache.addAll(shell)));
+  const freshShell = shell.map((url) => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(appCache).then((cache) => cache.addAll(freshShell)));
 });
 
 self.addEventListener('activate', (event) => {
