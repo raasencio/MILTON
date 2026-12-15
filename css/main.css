@@ -122,15 +122,21 @@ h1, h2, h3, p { margin: 0; }
 .console[data-state="LISTENING"] .face-light { --light-base: .56; }
 .console[data-state="MUTED"] .face-light, .console[data-state="ERROR"] .face-light { --light-base: .35; }
 .console[data-state="ERROR"] .status-dot { background: #ff5144; }
-.console[data-state="PROCESSING"] .ring-outer { animation-duration: 27s; }
+.console[data-state="PROCESSING"] .ring-outer { --orbit-period: 27s; }
 .console[data-state="SPEAKING"] .face-light { --light-base: .67; }
 .ring-grid { opacity: calc(.62 + var(--effects) * .27 + var(--level) * .33); }
-.ring { transform-origin: center; opacity: calc(.44 + var(--effects) * .37 + var(--level) * .46); }
-.ring-outer { animation: orbit 95s linear infinite; }
-.ring-inner { animation: orbit 68s linear infinite reverse; }
+.ring, .ring-indicators { transform-box: view-box; transform-origin: 50% 50%; }
+.ring {
+  --ring-opacity: min(.99, .44 + var(--effects) * .37 + var(--level) * .46);
+  opacity: var(--ring-opacity);
+}
+.ring-outer { animation: orbit var(--orbit-period, 39s) linear infinite, ring-pulse 5.8s ease-in-out infinite; }
+.ring-inner { animation: orbit 29s linear infinite reverse, ring-pulse 4.7s ease-in-out -.8s infinite; }
+.ring-indicators { animation: orbit 71s linear infinite; }
 .scan { animation: scan 13s ease-in-out infinite; }
 .particles { animation: particles 7s ease-in-out infinite alternate; }
 @keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes ring-pulse { 50% { opacity: calc(var(--ring-opacity) - .09); } }
 @keyframes scan { 0%, 100% { transform: translateY(-130px); } 50% { transform: translateY(130px); } }
 @keyframes breathe { to { opacity: calc(var(--light-opacity) - .10); } }
 @keyframes particles { to { opacity: .22; } }

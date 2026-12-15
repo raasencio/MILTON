@@ -2,15 +2,27 @@ import { motionReduced } from './preferences.js';
 
 const duration = 7000;
 const reducedDuration = 500;
+const styleGrace = 600;
 const root = document.documentElement;
 
-function playSound() {
+function openSound() {
   const Audio = window.AudioContext || window.webkitAudioContext;
   if (!Audio) return null;
 
   let context;
   try {
     context = new Audio();
+    void context.resume().catch(() => {});
+    return context;
+  } catch {
+    if (context) void context.close().catch(() => {});
+    return null;
+  }
+}
+
+function playSound(context) {
+  if (!context) return;
+  try {
     const start = context.currentTime;
     const tones = [
       { delay: .78, length: 1.82, from: 43, to: 58, volume: .073, type: 'sine' },
@@ -36,20 +48,16 @@ function playSound() {
       oscillator.start(at);
       oscillator.stop(at + length);
     }
-
-    void context.resume().catch(() => {});
-    return context;
   } catch {
-    if (context) void context.close().catch(() => {});
-    return null;
+    void context.close().catch(() => {});
   }
 }
 
 export function createCinematic({ login, consoleView, boot, soundEnabled, onFinish }) {
   const portrait = consoleView.querySelector('.core-portrait');
   const stage = portrait.querySelector('.portrait');
-  const eyes = stage.querySelector('.eyes');
   let timer = 0;
+  let styleFrame = 0;
   let audio = null;
 
   function alignPortrait() {
@@ -64,6 +72,8 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
     if (!timer) return;
     window.clearTimeout(timer);
     timer = 0;
+    window.cancelAnimationFrame(styleFrame);
+    styleFrame = 0;
     observer?.disconnect();
     window.removeEventListener('resize', alignPortrait);
     if (audio && audio.state !== 'closed') void audio.close().catch(() => {});
@@ -84,6 +94,38 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
     onFinish();
   }
 
+  function reveal(reduced) {
+    window.clearTimeout(timer);
+    // Keep the console usable even if the browser never dispatches animationend.
+    timer = window.setTimeout(finish, reduced ? reducedDuration : duration + 250);
+    root.setAttribute('data-cinematic', '');
+    consoleView.inert = true;
+    consoleView.hidden = false;
+    boot.toggleAttribute('data-reduced', reduced);
+    boot.hidden = false;
+    boot.focus({ preventScroll: true });
+    if (reduced) {
+      login.hidden = true;
+      return;
+    }
+
+    login.setAttribute('data-departing', '');
+    consoleView.setAttribute('data-booting', '');
+    alignPortrait();
+    observer?.observe(portrait);
+    window.addEventListener('resize', alignPortrait);
+    playSound(audio);
+  }
+
+  function waitForStyles() {
+    // Wait for the cinematic stylesheet before changing the screen or starting its clock.
+    if (getComputedStyle(boot).getPropertyValue('--cinematic-ready').trim() === '1') {
+      reveal(false);
+    } else {
+      styleFrame = window.requestAnimationFrame(waitForStyles);
+    }
+  }
+
   stage.addEventListener('animationend', (event) => {
     if (event.target === stage && event.animationName === 'boot-settle') finish();
   });
@@ -94,31 +136,15 @@ export function createCinematic({ login, consoleView, boot, soundEnabled, onFini
 
   return {
     start() {
-      const reduced = motionReduced();
-      if (!reduced && soundEnabled()) audio = playSound();
-      root.setAttribute('data-cinematic', '');
-      // CSS signals completion when available; the timer also covers interrupted rendering.
-      timer = window.setTimeout(finish, reduced ? reducedDuration : duration + 250);
       login.inert = true;
-      consoleView.inert = true;
-      consoleView.hidden = false;
-      boot.toggleAttribute('data-reduced', reduced);
-      boot.hidden = false;
-      boot.focus({ preventScroll: true });
-      if (reduced) {
-        login.hidden = true;
+      if (motionReduced()) {
+        reveal(true);
         return;
       }
 
-      login.setAttribute('data-departing', '');
-      consoleView.setAttribute('data-booting', '');
-      alignPortrait();
-      if (!getComputedStyle(eyes).animationName.includes('boot-eyes')) {
-        finish();
-        return;
-      }
-      observer?.observe(portrait);
-      window.addEventListener('resize', alignPortrait);
+      if (soundEnabled()) audio = openSound();
+      timer = window.setTimeout(finish, styleGrace);
+      waitForStyles();
     },
     cancel,
   };

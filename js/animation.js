@@ -26,11 +26,14 @@ export function observeAnimationBudget() {
     frame = requestAnimationFrame(measure);
   }
 
-  document.addEventListener('visibilitychange', () => {
+  function syncVisibility() {
     root.toggleAttribute('data-paused', document.hidden);
     if (document.hidden) cancelAnimationFrame(frame);
     else start();
-  });
+  }
 
+  root.toggleAttribute('data-paused', document.hidden);
+  document.addEventListener('visibilitychange', syncVisibility);
+  window.addEventListener('pageshow', syncVisibility);
   return start;
 }

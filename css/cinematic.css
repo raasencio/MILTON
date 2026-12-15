@@ -6,6 +6,7 @@ html[data-cinematic] { overflow: hidden; }
   animation: boot-depart 420ms ease-in both;
 }
 .boot {
+  --cinematic-ready: 1;
   position: fixed;
   inset: 0;
   z-index: 5;

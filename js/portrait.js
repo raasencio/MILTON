@@ -38,7 +38,7 @@ function renderRings(key) {
       <circle cx="320" cy="320" r="216" opacity=".47"/>
       <path d="M320 20v83m0 434v83M20 320h89m422 0h89" opacity=".5"/>
       <path d="M70 104V77h27m446 0h27v27m0 432v27h-27m-446 0H70v-27" stroke="#d54b42" opacity=".62"/>
-      ${radialMarks}
+      <g class="ring-indicators">${radialMarks}</g>
     </g>
     <g class="ring-reveal-outer"><g class="ring ring-outer" fill="none" stroke="url(#${key}-ring)">
       <path d="${arc(284, 15, 117)} ${arc(284, 145, 183)} ${arc(284, 222, 340)}" stroke-width="1.35"/>
