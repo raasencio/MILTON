@@ -11,6 +11,7 @@ import { mountPortrait } from './portrait.js';
 import { bindPreferences } from './preferences.js';
 import { endSession, observeLogout, readSession, startSession } from './session.js';
 import { createState } from './state.js';
+import { bindVoiceController } from './voice/controller.js';
 
 const login = document.querySelector('#login');
 const boot = document.querySelector('#boot');
@@ -58,9 +59,18 @@ const microphone = createMicrophone({
     micButton.setAttribute('aria-label', label);
     micButton.title = label;
     micCaption.textContent = label;
+    if (!pending) voice.inputState(next);
   },
-  onSample: audio.draw,
+  onSample(samples, intensity) {
+    if (state.current === 'LISTENING') audio.draw(samples, intensity);
+  },
   onEvent: activity.add,
+});
+
+const voice = bindVoiceController({
+  surface: consoleView,
+  state,
+  canInteract: () => Boolean(session && !consoleView.hidden && !consoleView.inert),
 });
 
 function logMode() {
@@ -101,6 +111,7 @@ const focusLogin = bindAccess(() => enter(startSession(), true));
 function leave() {
   if (!session) return;
   microphone.stop();
+  voice.reset();
   activity.add('Sesión local cerrada');
   endSession();
   session = null;
@@ -115,7 +126,10 @@ function leave() {
 micButton.addEventListener('click', () => {
   if (!session) return;
   if (microphone.engaged) microphone.stop();
-  else void microphone.start();
+  else {
+    voice.wake();
+    void microphone.start();
+  }
 });
 
 document.querySelector('#settings-open').addEventListener('click', () => settings.showModal());
@@ -129,7 +143,10 @@ for (const type of ['online', 'offline']) {
   });
 }
 
-window.addEventListener('pagehide', () => microphone.stop());
+window.addEventListener('pagehide', () => {
+  microphone.stop();
+  voice.reset();
+});
 window.addEventListener('pageshow', () => {
   if (session && !readSession()) leave();
 });
@@ -139,3 +156,7 @@ window.setInterval(() => {
 
 const existingSession = readSession();
 if (existingSession) enter(existingSession, false);
+
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(() => {});
+}

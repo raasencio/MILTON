@@ -36,3 +36,9 @@ Edita `demoAccess` en `js/config.js` para cambiar el usuario o la contraseña de
 4. Tras una ejecución exitosa, abre [MILTON en GitHub Pages](https://raasencio.github.io/MILTON/) y verifica el acceso, la carga de los recursos y el permiso del micrófono.
 
 El flujo `.github/workflows/pages.yml` publica los archivos estáticos de la aplicación. Todos los recursos usan rutas relativas que funcionan bajo `/MILTON/`.
+
+## Fase 2 · Voz e inteligencia local
+
+MILTON admite comandos de texto y voz a través del mismo motor de intenciones. Las respuestas básicas, la fecha, la hora y los cálculos funcionan sin conexión tras la primera carga. La voz Piper requiere una preparación voluntaria desde **Configuración → Voz y reconocimiento**.
+
+[Guía de uso, arquitectura, privacidad y compatibilidad de la Fase 2](FASE-2.md)
