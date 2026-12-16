@@ -57,3 +57,7 @@ El Service Worker prepara la interfaz y los iconos una vez con conexión. Cinema
 Chromium validó el manifiesto, el alcance en `/MILTON/`, los iconos y el arranque offline en escritorio y Android emulado. Una prueba de actualización conservó ambos paquetes de voz, una sesión y una velocidad personalizada. Los iconos maskable mantienen todo el logotipo dentro del círculo seguro. En Android emulado, con el modo de ventana independiente simulado, también funcionaron Vosk y Cinematic con una grabación de voz humana por micrófono virtual. Se comprobó que se solicitan las búsquedas en pestañas separadas, sin navegar fuera de la pantalla de MILTON.
 
 La instalación nativa quedó pendiente. El Chromium de prueba tiene deshabilitada la instalación de apps web por política. Quedan pendientes las pruebas en Android, Windows, iPhone e iPad físicos.
+
+## Fase 3 · MILTON Intelligence Core
+
+[Capacidades, arquitectura, ejemplos y resultados de verificación](FASE-3.md).

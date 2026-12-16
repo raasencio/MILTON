@@ -3,6 +3,8 @@ export function normalize(text) {
 }
 
 export function calendarAnswer(intent, now = new Date()) {
+  const relative = intent.startsWith('relative-');
+  const kind = intent.replace(/^relative-/, '');
   const options = {
     time: { hour: 'numeric', minute: '2-digit' },
     date: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
@@ -11,5 +13,5 @@ export function calendarAnswer(intent, now = new Date()) {
     year: { year: 'numeric' },
   };
   const lead = { time: 'Son las', date: 'Hoy es', weekday: 'Hoy es', month: 'Estamos en', year: 'Estamos en' };
-  return `${lead[intent]} ${new Intl.DateTimeFormat('es', options[intent]).format(now)}.`;
+  return `${relative ? 'Esa fecha corresponde a' : lead[kind]} ${new Intl.DateTimeFormat('es', options[kind]).format(now)}.`;
 }

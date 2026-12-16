@@ -1,4 +1,4 @@
-const appCache = 'milton-shell-bbb05f09';
+const appCache = 'milton-shell-723387ed';
 const packCache = 'milton-cinematic-carlfm-v1';
 const voskCache = 'milton-vosk-es-v1';
 const previousPack = 'milton-piper-mls-10246-v1';
@@ -17,8 +17,11 @@ const shell = [
   'js/access.js', 'js/activity.js', 'js/animation.js', 'js/audio-display.js', 'js/cinematic.js',
   'js/config.js', 'js/diagnostics.js', 'js/offline-pack.js', 'js/layout.js', 'js/main.js', 'js/microphone.js',
   'js/pointer-light.js', 'js/portrait.js', 'js/preferences.js', 'js/session.js', 'js/state.js',
-  'js/intelligence/actions.js', 'js/intelligence/core.js', 'js/intelligence/locale.js',
-  'js/intelligence/math.js', 'js/intelligence/personality.js',
+  'js/intelligence/actions.js', 'js/intelligence/clock.js', 'js/intelligence/context.js',
+  'js/intelligence/core.js', 'js/intelligence/device.js', 'js/intelligence/intents.js',
+  'js/intelligence/knowledge-data.js', 'js/intelligence/knowledge.js', 'js/intelligence/language.js',
+  'js/intelligence/learning.js', 'js/intelligence/locale.js', 'js/intelligence/math.js',
+  'js/intelligence/personality.js', 'js/intelligence/reasoning.js',
   'js/voice/audio-output.js', 'js/voice/controller.js', 'js/voice/pack.js', 'js/voice/piper-worker.js',
   'js/voice/recognition.js', 'js/voice/settings.js', 'js/voice/synthesis.js',
   'js/voice/capture-worklet.js', 'js/voice/vosk-pack.js', 'js/voice/vosk-recognition.js',

@@ -36,6 +36,7 @@ export function bindVoiceSettings({ synthesis, prepareVosk, onChange, onTest }) 
   controls.language.value = languages.includes(saved.language) ? saved.language : 'es-MX';
   controls.remote.checked = saved.remote === true;
 
+  const available = { cinematic: false, vosk: false, native: false };
   let refreshing = 0;
   let downloading = false;
   let installing = false;
@@ -61,6 +62,7 @@ export function bindVoiceSettings({ synthesis, prepareVosk, onChange, onTest }) 
     if (supportsVosk()) {
       void voskPack.ready().then(ready => {
         if (ticket !== refreshing || installingVosk) return;
+        available.vosk = ready && !voskError;
         voskInstall.hidden = ready && !voskError;
         voskInstall.disabled = !navigator.onLine && !ready;
         voskStatus.textContent = voskError || (ready ? 'Vosk disponible sin conexión.' : 'Vosk sin conexión · Español general · No instalado.');
@@ -68,6 +70,7 @@ export function bindVoiceSettings({ synthesis, prepareVosk, onChange, onTest }) 
     }
     const voice = await synthesis.inspect(options.language);
     if (ticket !== refreshing) return;
+    available.cinematic = voice.premium;
     output.textContent = voice.premium ? 'MILTON Cinematic · Piper sin conexión'
       : voice.local ? `Voz local de respaldo · ${voice.local}`
         : voice.remote ? 'El navegador solo ofrece voces en línea. MILTON utiliza voces locales.'
@@ -82,6 +85,7 @@ export function bindVoiceSettings({ synthesis, prepareVosk, onChange, onTest }) 
     }
     const local = await recognition;
     if (ticket !== refreshing) return;
+    available.native = local === 'available';
     install.hidden = local !== 'downloadable' && local !== 'downloading';
     install.disabled = installing || local === 'downloading' || !navigator.onLine;
     input.textContent = local === 'available' ? 'Reconocimiento sin conexión disponible'
@@ -172,5 +176,5 @@ export function bindVoiceSettings({ synthesis, prepareVosk, onChange, onTest }) 
   window.addEventListener('online', refresh);
   window.addEventListener('offline', refresh);
   void refresh();
-  return { read, refresh };
+  return { read, refresh, voiceStatus: () => ({ ...available }) };
 }
