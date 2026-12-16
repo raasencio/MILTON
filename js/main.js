@@ -65,7 +65,7 @@ const microphone = createMicrophone({
       renderMicrophone(state.current);
       updateDiagnostics();
     } else if (next === 'LISTENING') {
-      voice.begin(microphone.track);
+      voice.begin(microphone.input);
     } else if (state.current !== 'PROCESSING') {
       pending = false;
       voice.interrupt();

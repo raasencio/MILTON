@@ -1,5 +1,6 @@
-const appCache = 'milton-shell-2b2c1b54';
+const appCache = 'milton-shell-31d080f7';
 const packCache = 'milton-cinematic-carlfm-v1';
+const voskCache = 'milton-vosk-es-v1';
 const previousPack = 'milton-piper-mls-10246-v1';
 const sharedRuntime = [
   'ort.wasm.min.js', 'ort-wasm-simd.wasm',
@@ -12,12 +13,13 @@ const shell = [
   'assets/face-cheeks.webp', 'assets/face-mouth.webp', 'assets/console-circuitry.svg',
   'assets/graphite-patina.webp', 'assets/steel-wear.webp',
   'js/access.js', 'js/activity.js', 'js/animation.js', 'js/audio-display.js', 'js/cinematic.js',
-  'js/config.js', 'js/diagnostics.js', 'js/layout.js', 'js/main.js', 'js/microphone.js',
+  'js/config.js', 'js/diagnostics.js', 'js/offline-pack.js', 'js/layout.js', 'js/main.js', 'js/microphone.js',
   'js/pointer-light.js', 'js/portrait.js', 'js/preferences.js', 'js/session.js', 'js/state.js',
   'js/intelligence/actions.js', 'js/intelligence/core.js', 'js/intelligence/locale.js',
   'js/intelligence/math.js', 'js/intelligence/personality.js',
   'js/voice/audio-output.js', 'js/voice/controller.js', 'js/voice/pack.js', 'js/voice/piper-worker.js',
   'js/voice/recognition.js', 'js/voice/settings.js', 'js/voice/synthesis.js',
+  'js/voice/capture-worklet.js', 'js/voice/vosk-pack.js', 'js/voice/vosk-recognition.js',
 ].map((file) => new URL(file, scope).href);
 
 self.addEventListener('install', (event) => {
@@ -36,7 +38,6 @@ self.addEventListener('activate', (event) => {
         const response = await oldVoice.match(url);
         if (response && !await currentVoice.match(url)) await currentVoice.put(url, response);
       }));
-      await caches.delete(previousPack);
     }
     await Promise.all(names.filter((name) => name.startsWith('milton-shell-') && name !== appCache)
       .map((name) => caches.delete(name)));
@@ -49,8 +50,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
 
-  if (url.pathname.startsWith(new URL('assets/voice/', scope).pathname)) {
-    event.respondWith(caches.open(packCache).then(async (cache) => (await cache.match(request)) ?? fetch(request)));
+  const pack = url.pathname.startsWith(new URL('assets/voice/', scope).pathname) ? packCache
+    : url.pathname.startsWith(new URL('assets/recognition/', scope).pathname) ? voskCache : null;
+  if (pack) {
+    if (request.cache === 'reload') return;
+    event.respondWith(caches.open(pack).then(async (cache) => (await cache.match(request)) ?? fetch(request)));
   } else if (request.mode === 'navigate' && [scope.pathname, new URL('index.html', scope).pathname].includes(url.pathname)) {
     event.respondWith(caches.open(appCache).then(async (cache) => (await cache.match(new URL('index.html', scope).href)) ?? fetch(request)));
   } else if (shell.includes(url.href)) {

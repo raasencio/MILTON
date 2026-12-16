@@ -93,7 +93,7 @@ test('da prioridad al motor local y requiere permiso para usar el remoto', async
   const { recognition, options, errors } = fixture();
   SpeechEngine.status = 'downloadable';
   await recognition.start();
-  assert.match(errors[0], /local/);
+  assert.match(errors[0], /paquete de reconocimiento.*no está instalado/);
   assert.equal(SpeechEngine.cycles.length, 0);
   options.remote = true;
   await recognition.start();

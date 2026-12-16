@@ -122,8 +122,12 @@ export function createMicrophone({ onStatus, onSample, onEvent }) {
   });
 
   return {
-    get track() {
-      return capture?.stream?.getAudioTracks()[0];
+    get input() {
+      return {
+        track: capture.stream.getAudioTracks()[0],
+        context: capture.context,
+        source: capture.source,
+      };
     },
     start,
     stop() {

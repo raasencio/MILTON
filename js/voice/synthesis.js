@@ -133,7 +133,7 @@ export function createSynthesis() {
       const stored = await voicePackReady();
       premium = stored && !packFailed;
       const voices = synthesis?.getVoices() ?? [];
-      return { premium, local: spanishVoice(language)?.name, remote: voices.some(voice => /^es/i.test(voice.lang) && !voice.localService) };
+      return { premium, stored, local: spanishVoice(language)?.name, remote: voices.some(voice => /^es/i.test(voice.lang) && !voice.localService) };
     },
     async validatePack() {
       try {

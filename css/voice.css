@@ -25,7 +25,9 @@
 #voice-action:focus-visible, .voice-settings select:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; }
 .voice-settings[open] { display: grid; gap: 8px; }
 .voice-settings p { color: #d3bcb7; font-size: .8rem; line-height: 1.4; }
-.voice-settings input[type="range"] { width: 100%; }
+.voice-settings input[type="range"], .voice-settings progress { width: 100%; }
+.voice-settings progress { accent-color: #d45348; }
+#voice-download-bytes { font-variant-numeric: tabular-nums; }
 .console[data-state="SPEAKING"] { --level: var(--voice-level, 0); }
 .console[data-state="SPEAKING"] .mouth { --light-gain: .74; }
 .console[data-state="SPEAKING"] .cheeks { --light-gain: .60; }

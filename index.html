@@ -131,8 +131,13 @@
         <p id="voice-engine" role="status"></p>
         <button id="voice-test" class="text-button" type="button">Probar voz</button>
         <p id="voice-test-status" role="status"></p>
-        <button id="voice-download" class="text-button" type="button">Descargar MILTON Cinematic · hasta 57,7 MB</button>
-        <label for="voice-language">Idioma de reconocimiento</label>
+        <button id="voice-download" class="text-button" type="button">Descargar MILTON Cinematic · 57,71 MB</button>
+        <p id="voice-download-status" role="status">Comprobando el paquete vocal…</p>
+        <progress id="voice-download-progress" aria-label="Progreso del paquete vocal" hidden></progress>
+        <p id="voice-download-bytes" hidden></p>
+        <button id="voice-vosk-install" class="text-button" type="button" hidden>Instalar reconocimiento Vosk · 45,62 MB</button>
+        <p id="voice-vosk-status" role="status"></p>
+        <label for="voice-language">Idioma del reconocedor del navegador</label>
         <select id="voice-language">
           <option value="es-MX">Español · México</option>
           <option value="es-CO">Español · Colombia</option>
@@ -143,7 +148,7 @@
         <button id="voice-install" class="text-button" type="button" hidden>Descargar idioma (tamaño gestionado por el navegador)</button>
         <label class="motion-label"><input id="voice-remote" type="checkbox" aria-describedby="voice-privacy"> Permitir reconocimiento en línea</label>
         <p id="voice-privacy">Con esta opción, el navegador puede enviar el audio a su proveedor de reconocimiento cuando no haya un paquete local.</p>
-        <p id="voice-download-status" role="status"></p>
+        <p id="voice-language-status" role="status"></p>
       </details>
       <button type="button" class="text-button" data-fullscreen hidden></button>
       <p id="fullscreen-message" role="status"></p>

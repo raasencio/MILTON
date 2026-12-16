@@ -68,7 +68,11 @@ export function createRecognition({ preferences, onListening, onError }) {
   function startCycle(active) {
     if (session !== active || active.resolve || cycle) return;
     if (!active.local && !remoteAllowed()) {
-      complete(active, 'El reconocimiento local no está preparado. Revisa el idioma en Configuración o escribe el comando.');
+      const installable = ['downloadable', 'downloading'].includes(active.localStatus);
+      const message = installable
+        ? 'El paquete de reconocimiento en español aún no está instalado. Revisa el idioma en Configuración o escribe el comando.'
+        : 'El reconocimiento local no está disponible para este idioma o navegador. Puedes escribir el comando.';
+      complete(active, message);
       return;
     }
 
@@ -146,7 +150,8 @@ export function createRecognition({ preferences, onListening, onError }) {
         complete(active, 'El reconocedor no inició. Revisa el permiso y el idioma o escribe el comando.');
         if (cycle?.session === active) abort(cycle);
       }, 8000);
-      active.local = await localRecognitionStatus(active.language) === 'available';
+      active.localStatus = await localRecognitionStatus(active.language);
+      active.local = active.localStatus === 'available';
       if (session !== active) return;
       active.ready = true;
       startCycle(active);

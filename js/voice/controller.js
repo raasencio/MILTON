@@ -2,6 +2,8 @@ import { createIntelligenceCore } from '../intelligence/core.js';
 import { createRecognition } from './recognition.js';
 import { bindVoiceSettings } from './settings.js';
 import { createSynthesis } from './synthesis.js';
+import { supportsVosk, voskPack } from './vosk-pack.js';
+import { createVoskRecognition } from './vosk-recognition.js';
 
 const emptySpeech = 'No pude reconocer palabras. Pulsa el micrófono para intentarlo de nuevo.';
 
@@ -16,25 +18,39 @@ export function bindVoiceController({ surface, state, canInteract, releaseMicrop
   let busy = false;
   let boundaryTimer = 0;
 
-  const recognition = createRecognition({
+  function reportRecognitionError(message) {
+    releaseMicrophone();
+    if (canInteract() && !busy) void handle(message, { error: message });
+    else state.set('ERROR', message);
+  }
+
+  const native = createRecognition({
     preferences: () => settings.read(),
     onListening,
-    onError(message) {
-      releaseMicrophone();
-      state.set('ERROR', message);
+    onError: reportRecognitionError,
+  });
+  const vosk = createVoskRecognition({
+    onListening,
+    onError(message, { starting }) {
+      if (starting && track?.readyState === 'live') {
+        recognition = native;
+        void native.start(track);
+      } else reportRecognitionError(message);
     },
   });
+  let recognition = native;
+  let track;
 
   const settings = bindVoiceSettings({
     synthesis,
-    isActive: canInteract,
+    prepareVosk: vosk.prepare,
     onChange: () => {
       if (!settings.read().enabled && busy) synthesis.release();
       if (settings.read().enabled) void synthesis.wake();
-      recognition.revokeRemote();
+      native.revokeRemote();
     },
     onTest: () => {
-      if (canStartTurn()) void handle('Soy MILTON. Sistemas activos. Adelante.', true);
+      if (canStartTurn()) void handle('Soy MILTON. Sistemas activos. Adelante.', { test: true });
     },
   });
 
@@ -104,7 +120,7 @@ export function bindVoiceController({ surface, state, canInteract, releaseMicrop
     state.set(issue ? 'ERROR' : 'STANDBY', issue);
   }
 
-  async function handle(text, test = false) {
+  async function handle(text, { test = false, error = '' } = {}) {
     const options = settings.read();
     if (test && !options.enabled) {
       testStatus.textContent = 'Activa las respuestas vocales para probar la voz.';
@@ -115,9 +131,9 @@ export function bindVoiceController({ surface, state, canInteract, releaseMicrop
     const current = ++turn;
     if (test) testStatus.textContent = 'Preparando la prueba…';
     state.set('PROCESSING');
-    const result = test ? { text } : intelligence.interpret(text, { online: navigator.onLine, listening: false });
+    const result = test || error ? { text } : intelligence.interpret(text, { online: navigator.onLine, listening: false });
     if (options.enabled) await synthesis.wake();
-    if (current === turn) await answer(current, result, options, test);
+    if (current === turn) await answer(current, result, options, test, error);
   }
 
   form.addEventListener('submit', (event) => {
@@ -128,15 +144,20 @@ export function bindVoiceController({ surface, state, canInteract, releaseMicrop
     void handle(text);
   });
 
-  window.addEventListener('offline', () => recognition.revokeRemote());
+  window.addEventListener('offline', () => native.revokeRemote());
 
   return {
     wake() {
       if (settings.read().enabled) void synthesis.wake();
     },
-    begin(track) {
+    async begin(input) {
       showAction();
-      void recognition.start(track);
+      track = input.track;
+      const current = ++turn;
+      const local = supportsVosk() && await voskPack.ready();
+      if (current !== turn) return;
+      recognition = local && input.context.audioWorklet ? vosk : native;
+      void recognition.start(recognition === vosk ? input : input.track);
     },
     async finish() {
       if (busy || state.current !== 'LISTENING' || !canInteract()) return;
@@ -154,12 +175,16 @@ export function bindVoiceController({ surface, state, canInteract, releaseMicrop
       if (current === turn) await answer(current, result, options, false, text ? '' : result.text);
     },
     interrupt() {
+      turn++;
+      track = undefined;
       recognition.cancel();
     },
     reset() {
       turn++;
       busy = false;
-      recognition.cancel();
+      track = undefined;
+      native.cancel();
+      vosk.close();
       synthesis.release({ close: true });
       clearVoiceLevel();
       intelligence.reset();
