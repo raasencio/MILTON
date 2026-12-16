@@ -244,3 +244,16 @@ html[data-slow-frames] .face-light { animation: none; }
   .console[data-mode="tablet"] .wave { margin-top: 12px; }
   .console[data-mode="tablet"] #waveform { height: 43px; }
 }
+
+
+html[data-display-mode="standalone"] #settings {
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 1rem);
+  max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem));
+}
+
+@media (orientation: landscape) and (max-height: 550px) {
+  html[data-display-mode="standalone"] .access-content {
+    padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+  }
+}

@@ -42,3 +42,18 @@ El flujo `.github/workflows/pages.yml` publica los archivos estáticos de la apl
 MILTON admite comandos de texto y voz a través del mismo motor de intenciones. Las respuestas básicas, la fecha, la hora y los cálculos funcionan sin conexión tras la primera carga. La voz Piper requiere una preparación voluntaria desde **Configuración → Voz y reconocimiento**.
 
 [Guía de uso, arquitectura, privacidad y compatibilidad de la Fase 2](FASE-2.md)
+
+## Instalación PWA
+
+El manifiesto declara **MILTON**, idioma español, modo `standalone` y rutas relativas para servir la app tanto en `/MILTON/` de GitHub Pages como en una copia local. El color de inicio y el color del navegador son `#080808`. Los iconos PNG normales y enmascarables de 192 y 512 px y el icono de Apple de 180 px provienen del logotipo original.
+
+- **Chrome en Android y Chrome o Edge en Windows:** utiliza la opción de instalación que ofrece el navegador cuando esté disponible.
+- **Safari en iPhone o iPad:** usa **Compartir → Añadir a pantalla de inicio**. Si Safari ofrece **Abrir como app web**, actívalo para obtener una ventana independiente.
+
+El Service Worker prepara la interfaz y los iconos una vez con conexión. Cinematic y Vosk conservan sus descargas opcionales y sus cachés separadas. Al actualizar, el navegador activa el nuevo Service Worker cuando ya no quedan ventanas o pestañas controladas por el anterior. Así puede terminar una conversación antes de aplicar los recursos nuevos. La sesión y las preferencias se conservan en el almacenamiento de ese contexto. Algunos sistemas pueden asignar almacenamiento separado a la app instalada.
+
+### Verificación PWA
+
+Chromium validó el manifiesto, el alcance en `/MILTON/`, los iconos y el arranque offline en escritorio y Android emulado. Una prueba de actualización conservó ambos paquetes de voz, una sesión y una velocidad personalizada. Los iconos maskable mantienen todo el logotipo dentro del círculo seguro. En Android emulado, con el modo de ventana independiente simulado, también funcionaron Vosk y Cinematic con una grabación de voz humana por micrófono virtual. Se comprobó que se solicitan las búsquedas en pestañas separadas, sin navegar fuera de la pantalla de MILTON.
+
+La instalación nativa quedó pendiente. El Chromium de prueba tiene deshabilitada la instalación de apps web por política. Quedan pendientes las pruebas en Android, Windows, iPhone e iPad físicos.

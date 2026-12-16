@@ -1,4 +1,4 @@
-const appCache = 'milton-shell-31d080f7';
+const appCache = 'milton-shell-bbb05f09';
 const packCache = 'milton-cinematic-carlfm-v1';
 const voskCache = 'milton-vosk-es-v1';
 const previousPack = 'milton-piper-mls-10246-v1';
@@ -8,7 +8,9 @@ const sharedRuntime = [
 ];
 const scope = new URL('./', self.location.href);
 const shell = [
-  'index.html', 'css/main.css', 'css/console.css', 'css/cinematic.css', 'css/voice.css',
+  'index.html', 'manifest.webmanifest', 'css/main.css', 'css/console.css', 'css/cinematic.css', 'css/voice.css',
+  'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-192.png',
+  'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png',
   'assets/mark.svg', 'assets/face.svg', 'assets/face.webp', 'assets/face-eyes.webp',
   'assets/face-cheeks.webp', 'assets/face-mouth.webp', 'assets/console-circuitry.svg',
   'assets/graphite-patina.webp', 'assets/steel-wear.webp',

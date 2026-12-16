@@ -183,6 +183,16 @@ window.setInterval(() => {
   if (session && !document.hidden) diagnostics.tick(session.startedAt);
 }, 1000);
 
+const standalone = matchMedia('(display-mode: standalone)');
+function updateDisplayMode() {
+  const root = document.documentElement;
+  // Una ventana instalada puede entrar temporalmente en pantalla completa.
+  if (root.dataset.displayMode && matchMedia('(display-mode: fullscreen)').matches) return;
+  root.dataset.displayMode = standalone.matches || navigator.standalone === true ? 'standalone' : 'browser';
+}
+standalone.addEventListener('change', updateDisplayMode);
+updateDisplayMode();
+
 const existingSession = readSession();
 if (existingSession) enter(existingSession, false);
 
